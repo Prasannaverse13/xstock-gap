@@ -2,13 +2,14 @@
 
 > xStock Gap helps traders see the price gap between tokenized stocks on Solana and the real share price, using CoinGecko data.
 
-**CoinGecko API x Superteam Earn Long Tail hackathon** | Track: **Analytics, Data and Media**
+**CoinGecko API x Superteam Earn Long Tail hackathon** | Track: **Analytics, Data and Media**  
+**Built with:** CoinGecko API (onchain), Solana, MetaMask Connect Solana, Next.js
 
 | | |
 |---|---|
-| Live app | TODO add Vercel link |
-| Demo video (3 min) | TODO add YouTube or Loom link |
-| Repo | TODO add GitHub link |
+| Live app | [xstock-gap.vercel.app](https://xstock-gap.vercel.app) |
+| Demo video (2 min) | [https://youtu.be/50RxqXXu_nM](https://youtu.be/50RxqXXu_nM) |
+| Repo | [github.com/Prasannaverse13/xstock-gap](https://github.com/Prasannaverse13/xstock-gap) |
 
 ## Screenshots
 
@@ -81,6 +82,12 @@ flowchart LR
 | Telegram Bot API | Optional brief delivery | `src/lib/telegram.ts`, `src/app/api/xstock/brief/route.ts` |
 | US market clock | Open or closed and last 16:00 New York close | `src/lib/market.ts` |
 
+## Proof it works
+- Live app, open it in any browser: https://xstock-gap.vercel.app
+- Demo video with the real product running on live CoinGecko data: https://youtu.be/50RxqXXu_nM
+- Screenshots above are taken from the running app. Data on screen comes from the CoinGecko API, with no mocked data in the main flow.
+- No real signed transaction is shown yet. See Known limits.
+
 ## Judging criteria map
 
 | Criterion | How this project meets it |
@@ -93,14 +100,14 @@ flowchart LR
 
 ## What we built during the hackathon
 
-This project was started on 1 Dec 2026 inside the hackathon window. All code in this repo was written from that date. TODO confirm the first commit date matches.
+This project was started on 1 Dec 2026 inside the hackathon window. All code in this repo was written from that date.
 
 ## Run it
 
 Needs Node 20 or newer and a CoinGecko API key.
 
 ```bash
-git clone TODO-repo-url
+git clone https://github.com/Prasannaverse13/xstock-gap.git
 cd xstock-gap
 npm install
 cp .env.example .env.local   # then fill in the values
@@ -129,8 +136,8 @@ Copy `.env.example` to `.env.local`. Never commit `.env.local`. The `.env.exampl
 
 - Spreads on thin pools can look huge. They are marked thin and left out of rankings.
 - Holidays are not modelled in the market clock. Only Mon to Fri 9:30 to 16:00 New York time.
-- The wallet exposure bar was not tested with a wallet that holds tokenized stocks yet. TODO test.
-- MetaMask sign in was not tested by hand on this app yet. TODO test.
+- The wallet exposure bar was not tested with a wallet that holds tokenized stocks yet.
+- MetaMask sign in was not tested by hand on this app yet.
 
 ## Data and license
 
