@@ -116,6 +116,28 @@ export async function buildBoard(): Promise<Board> {
   return { rows, closeAt: close.toISOString(), open: isUsOpen(now), nextOpen: nextUsOpen(now).toISOString(), categories: CATEGORIES, notes, at: Date.now() };
 }
 
+// Public board cache. One CoinGecko build is shared by every visitor for BOARD_TTL, so traffic never multiplies API calls.
+const BOARD_TTL = 60_000;
+const STALE_MAX = 15 * 60_000;
+let boardCache: { at: number; board: Board } | null = null;
+let boardInflight: Promise<Board> | null = null;
+
+/** Cached board for public routes. Serves the last good board (up to 15 min old) if CoinGecko fails. */
+export async function getBoard(): Promise<Board> {
+  if (boardCache && Date.now() - boardCache.at < BOARD_TTL) return boardCache.board;
+  if (!boardInflight) {
+    boardInflight = buildBoard()
+      .then((board) => { boardCache = { at: Date.now(), board }; return board; })
+      .finally(() => { boardInflight = null; });
+  }
+  try {
+    return await boardInflight;
+  } catch (e) {
+    if (boardCache && Date.now() - boardCache.at < STALE_MAX) return { ...boardCache.board, notes: [...boardCache.board.notes, "Showing the last good data. CoinGecko did not answer just now."] };
+    throw e;
+  }
+}
+
 export function briefFacts(b: Board) {
   // Pools under $100K (or with unknown liquidity) never rank and are never named in the brief.
   const withMove = b.rows.filter((r) => r.sinceClosePct !== null && rankable(r));

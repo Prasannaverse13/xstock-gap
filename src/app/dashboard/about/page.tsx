@@ -7,7 +7,7 @@ export default function Page() {
     ["DEX price and liquidity", "GET /onchain/simple/networks/solana/token_price"],
     ["All issuer price", "GET /rwas/markets?asset_type=stock"],
     ["Pools and safety", "GET /onchain/networks/solana/tokens/{mint} and /info and /top_holders"],
-    ["Your exposure", "GET /onchain/wallets/{address}/balances"],
+    ["Your exposure", "Solana RPC getParsedTokenAccountsByOwner (SPL Token and Token-2022), priced from the board. GET /onchain/wallets/{address}/balances for wallet total and as fallback"],
   ];
   return (
     <>

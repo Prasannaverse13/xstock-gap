@@ -8,7 +8,7 @@ import { api } from "@/lib/tx";
 import { num, pct, usd } from "@/lib/format";
 
 type Stock = { mint: string; symbol: string; ticker: string; name: string; image: string | null; amount: number; valueUsd: number; sinceClosePct: number | null; sinceCloseUsd: number | null; spreadPct: number | null; liquidityUsd: number | null };
-type Res = { totalUsd: number; stockTotal: number; sinceTotal: number; sharePct: number; open: boolean; otherTokens: number; stocks: Stock[] };
+type Res = { source: "solana-rpc" | "coingecko"; totalUsd: number; stockTotal: number; sinceTotal: number; sharePct: number; open: boolean; otherTokens: number; stocks: Stock[] };
 const RAMP = ["#2e21de", "#4655ff", "#7a89ff", "#a4b4ff", "#c7dcfe", "#e5efff"];
 const tone = (v: number | null | undefined) => (!v ? "" : v > 0 ? "pos" : "neg");
 
@@ -69,7 +69,7 @@ export function Exposure() {
               </div>
             </>
           )}
-          <p className="attr" style={{ marginTop: 16 }}>Wallet data from <a href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">CoinGecko API</a> onchain wallet endpoints. Pools under $100K are dimmed.</p>
+          <p className="attr" style={{ marginTop: 16 }}>{r?.source === "coingecko" ? "Holdings from CoinGecko wallet balances (the Solana RPC did not answer)." : "Holdings read onchain from your Solana token accounts (SPL Token and Token-2022)."} Prices and gaps from <a href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">CoinGecko API</a>. Pools under $100K are dimmed.</p>
         </div>
       </section>
     </>

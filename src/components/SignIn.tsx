@@ -35,7 +35,7 @@ export function MetaMaskFox({ size = 40 }: { size?: number }) {
   );
 }
 
-export function SignIn() {
+export function SignIn({ next = "/dashboard" }: { next?: string }) {
   const w = useWallet();
   const router = useRouter();
   const [step, setStep] = useState<Step>("idle");
@@ -68,7 +68,7 @@ export function SignIn() {
       const out = await res.json();
       if (!res.ok) throw new Error(out.error || "Sign in failed");
       setStep("done");
-      router.replace("/dashboard");
+      router.replace(next);
       router.refresh();
     } catch (e: any) {
       const msg = String(e?.message || e);
@@ -109,6 +109,7 @@ export function SignIn() {
         <div className={stepIndex >= 3 ? "on" : ""}><b>3 Enter</b>Open the board</div>
       </div>
       <p style={{ margin: 0, fontSize: 13, color: "rgba(199,220,254,0.75)" }}>
+        The gap board, stock detail and brief are public. <a href="/dashboard">Open the board without signing in</a>. Sign in is only for My exposure.<br />
         MetaMask is the only sign in. No email, no password. Need Solana in MetaMask?{" "}
         <a href="https://metamask.io/download" target="_blank" rel="noreferrer">Get MetaMask</a>
       </p>

@@ -8,6 +8,29 @@ export function connection() {
   return conn;
 }
 
+export const TOKEN_PROGRAM = new PublicKey("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
+export const TOKEN_2022_PROGRAM = new PublicKey("TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb");
+
+/**
+ * Real onchain token holdings of a wallet, read straight from Solana (SPL Token and Token-2022 accounts).
+ * Returns the total balance per mint. Tokenized stocks (xStocks, Ondo) are Token-2022 mints, so both programs are read.
+ */
+export async function onchainTokenBalances(owner: string): Promise<Map<string, number>> {
+  const pk = new PublicKey(owner);
+  const c = connection();
+  const [a, b] = await Promise.all([
+    c.getParsedTokenAccountsByOwner(pk, { programId: TOKEN_PROGRAM }),
+    c.getParsedTokenAccountsByOwner(pk, { programId: TOKEN_2022_PROGRAM }),
+  ]);
+  const out = new Map<string, number>();
+  for (const { account } of [...a.value, ...b.value]) {
+    const info = (account.data as any)?.parsed?.info;
+    const amt = Number(info?.tokenAmount?.uiAmountString ?? info?.tokenAmount?.uiAmount ?? 0);
+    if (info?.mint && amt > 0) out.set(info.mint, (out.get(info.mint) || 0) + amt);
+  }
+  return out;
+}
+
 export const MEMO_PROGRAM = new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr");
 
 /** Unsigned legacy transaction with one Memo instruction, fee payer = the signed in wallet. Returns base64. */

@@ -1,5 +1,6 @@
-import { requireSession } from "@/lib/session";
-import { buildBoard, briefFacts } from "@/lib/board";
+import { getSession } from "@/lib/session";
+import { getBoard, briefFacts } from "@/lib/board";
+import { limited, tooMany } from "@/lib/ratelimit";
 import { chat, aiEnabled, aiModel } from "@/lib/ai";
 import { sendTelegram } from "@/lib/telegram";
 
@@ -8,12 +9,22 @@ export const maxDuration = 60;
 
 const pc = (v: number | null) => (v === null ? "n/a" : `${v > 0 ? "+" : ""}${v.toFixed(2)}%`);
 
+// Cached brief text, shared by all visitors for 5 minutes, so a public page cannot run up AI or CoinGecko cost.
+let briefCache: { at: number; out: { text: string; mode: "ai" | "rules"; model: string | null } } | null = null;
+
+// Public: anyone can build the brief. Sending it to Telegram needs a wallet sign in, because it posts to the owner's chat.
 export async function POST(req: Request) {
-  const s = await requireSession();
-  if (s instanceof Response) return s;
+  if (limited(req, "brief", 20)) return tooMany();
+  const s = await getSession();
   const b = (await req.json().catch(() => null)) ?? {};
+  if (b.telegram && !s) return Response.json({ error: "Sign in with your wallet to send the brief to Telegram." }, { status: 401 });
   try {
-    const board = await buildBoard();
+    if (briefCache && Date.now() - briefCache.at < 5 * 60_000) {
+      let sent = false;
+      if (b.telegram) { await sendTelegram(briefCache.out.text); sent = true; }
+      return Response.json({ ...briefCache.out, sent, at: briefCache.at });
+    }
+    const board = await getBoard();
     const f = briefFacts(board);
     const state = board.open ? "US market is open." : `US market is closed. It opens ${new Date(board.nextOpen).toUTCString()}.`;
     const lines = [
@@ -38,9 +49,11 @@ export async function POST(req: Request) {
         if (r.content?.trim()) { text = r.content.trim(); mode = "ai"; }
       } catch {}
     }
+    const out = { text, mode, model: mode === "ai" ? aiModel() : null };
+    briefCache = { at: Date.now(), out };
     let sent = false;
     if (b.telegram) { await sendTelegram(text); sent = true; }
-    return Response.json({ text, mode, model: mode === "ai" ? aiModel() : null, sent, at: Date.now() });
+    return Response.json({ ...out, sent, at: Date.now() });
   } catch (e: any) {
     return Response.json({ error: String(e?.message || e) }, { status: 502 });
   }

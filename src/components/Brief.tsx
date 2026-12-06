@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Send, Copy } from "lucide-react";
 import { api } from "@/lib/tx";
-import { useToast } from "@/components/AppShell";
+import { useAddress, useToast } from "@/components/AppShell";
 import { Prism } from "@/components/Prism";
 import { CountUp, Reveal } from "@/components/ui";
 import { useBoard } from "@/components/useBoard";
@@ -11,6 +11,7 @@ import { pct } from "@/lib/format";
 
 export function Brief() {
   const toast = useToast();
+  const signedIn = !!useAddress();
   const { b } = useBoard(5 * 60_000);
   const [busy, setBusy] = useState(false);
   const [r, setR] = useState<{ text: string; mode: string; model: string | null } | null>(null);
@@ -46,7 +47,9 @@ export function Brief() {
         <div className="wrap">
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 32 }}>
             <button className="pill pill-primary" onClick={() => go(false)} disabled={busy}>{busy ? "Building…" : "Build brief"}</button>
-            <button className="pill pill-ghost" onClick={() => go(true)} disabled={busy}><Send className="icn" aria-hidden />Build and send to Telegram</button>
+            {signedIn
+              ? <button className="pill pill-ghost" onClick={() => go(true)} disabled={busy}><Send className="icn" aria-hidden />Build and send to Telegram</button>
+              : <span className="caption" style={{ alignSelf: "center" }}>Connect a wallet (My exposure) to send the brief to Telegram.</span>}
           </div>
           {err && <div className="notice notice-error" role="alert">{err}</div>}
           {busy && <div style={{ display: "grid", gap: 14, maxWidth: 680 }}>{[96, 100, 84, 92, 60].map((w, i) => <span key={i} className="skel" style={{ width: `${w}%`, height: 18, background: "rgba(1,0,31,0.08)" }} />)}</div>}

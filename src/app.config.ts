@@ -9,7 +9,7 @@ export const APP = {
   features: [
     { title: "Off hours moves", text: "Price change since the last US close for every tokenized stock on Solana, from CoinGecko hourly data." },
     { title: "Venue spread", text: "Compares the onchain DEX price, the aggregate price and the all issuer RWA price for the same stock." },
-    { title: "Your exposure", text: "Reads your wallet with CoinGecko's wallet endpoints and shows what your tokenized stocks did while the market was shut." },
+    { title: "Your exposure", text: "Reads the tokenized stocks in your Solana wallet onchain and shows what your tokenized stocks did while the market was shut." },
   ],
   nav: [
     { href: "/dashboard", label: "Gap board" },

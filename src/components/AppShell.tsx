@@ -59,6 +59,7 @@ export function Capsule({ children, tone0 = "light" }: { children: React.ReactNo
   return <header className={`capsule ${tone === "dark" ? "t-dark" : "t-light"} ${small ? "small" : ""}`}>{children}</header>;
 }
 
+/** address is "" for a visitor who has not signed in. The board is public, only My exposure needs a wallet. */
 export function AppShell({ address, children }: { address: string; children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -79,11 +80,11 @@ export function AppShell({ address, children }: { address: string; children: Rea
     setLeaving(true);
     await w.disconnect();
     await fetch("/api/auth/logout", { method: "POST" });
-    router.replace("/");
+    router.replace("/dashboard");
     router.refresh();
   }
 
-  const mismatch = w.address && w.address !== address;
+  const mismatch = !!address && w.address && w.address !== address;
 
   return (
     <SessionCtx.Provider value={address}>
@@ -96,7 +97,8 @@ export function AppShell({ address, children }: { address: string; children: Rea
             ))}
           </nav>
           <div className="cap-r">
-            <span className="npill" title={address}>
+            {!address && <Link href="/dashboard/wallet" className="npill npill-out"><MetaMaskFox size={14} />Connect wallet</Link>}
+            {address && <><span className="npill" title={address}>
               <MetaMaskFox size={14} />
               {shortAddr(address)}
               <span className={`tick ${w.address ? "on" : ""}`} title={w.address ? "MetaMask connected" : "MetaMask not connected in this tab"} />
@@ -104,7 +106,7 @@ export function AppShell({ address, children }: { address: string; children: Rea
             <button className="npill npill-out" onClick={disconnect} disabled={leaving}>
               <LogOut className="icn" aria-hidden />
               {leaving ? "Leaving…" : "Disconnect wallet"}
-            </button>
+            </button></>}
           </div>
         </Capsule>
         {mismatch && (
