@@ -41,6 +41,8 @@ The board is built from CoinGecko only (`src/lib/board.ts`):
 | `/rwas/markets` | issuer tokenized price for the same stock |
 | `/onchain/networks/solana/tokens/{mint}`, `/info` and `/top_holders` | stock detail view |
 | `/onchain/wallets/{address}/balances` | wallet exposure |
+| `/onchain/search/pools` and `/onchain/networks/solana/tokens/multi/{mints}` | ticker or mint search |
+| `/simple/price` | aggregate SOL price, used when SOL is priced |
 
 The gap, the since close move and the thin flag are this app's own math, shown with the numbers behind them.
 
@@ -51,6 +53,33 @@ Scores and verdicts shown in the app are this app's own calculation. They are no
 - Sign in with Sign In With Solana, checked on the server.
 - Prices come from Solana DEX pools. Each stock is matched to its Solana mint.
 - Wallet exposure reads the signed in wallet's Solana token balances through CoinGecko onchain data.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  U["Trader in browser"] -->|"Sign in with MetaMask"| W["MetaMask Solana wallet"]
+  U --> API["Next.js server routes"]
+  API --> BD["board.ts"]
+  BD -->|"coins markets, coins list"| CG["CoinGecko API"]
+  BD -->|"onchain prices and liquidity"| CG
+  BD -->|"rwas markets"| CG
+  BD --> GP["gap.ts thin pool rule"]
+  GP --> API
+  API -->|"board, exposure, brief"| U
+  API -.->|"optional brief"| AI["AI model"]
+  API -.->|"optional"| T["Telegram"]
+```
+
+## Integration details
+
+| Integration | What it does here | Where in code |
+|---|---|---|
+| CoinGecko API | Reference price, DEX price, liquidity, RWA price, holders, wallet balances and search | `src/lib/cg.ts`, `src/lib/board.ts` |
+| MetaMask Connect Solana | Sign in. The wallet address drives the exposure page | `src/components/WalletProvider.tsx` |
+| AI model (any OpenAI compatible API) | Writes the brief. Rule based text if no key | `src/lib/ai.ts`, `src/app/api/xstock/brief/route.ts` |
+| Telegram Bot API | Optional brief delivery | `src/lib/telegram.ts`, `src/app/api/xstock/brief/route.ts` |
+| US market clock | Open or closed and last 16:00 New York close | `src/lib/market.ts` |
 
 ## Judging criteria map
 
