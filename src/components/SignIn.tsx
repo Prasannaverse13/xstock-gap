@@ -11,20 +11,27 @@ import { APP } from "@/app.config";
 type Step = "idle" | "connect" | "sign" | "verify" | "done";
 
 export function MetaMaskFox({ size = 40 }: { size?: number }) {
-  // Simple geometric fox mark (not the official logo artwork).
+  // Official MetaMask fox (public/metamask-fox.png, 171x148). The PNG has a black background,
+  // so it sits on a dark rounded tile with clear space. Aspect ratio is kept (height:auto).
+  const pad = Math.max(1, Math.round(size * 0.1));
   return (
-    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden>
-      <polygon points="4,6 17,15 14,8" fill="#e2761b" />
-      <polygon points="36,6 23,15 26,8" fill="#e4761b" />
-      <polygon points="8,26 13,33 20,31 27,33 32,26 30,17 20,20 10,17" fill="#f6851b" />
-      <polygon points="17,15 20,20 23,15 20,13" fill="#cd6116" />
-      <polygon points="13,33 20,31 20,36" fill="#c0ad9e" />
-      <polygon points="27,33 20,31 20,36" fill="#c0ad9e" />
-      <polygon points="14,23 17,24 15,26" fill="#233447" />
-      <polygon points="26,23 23,24 25,26" fill="#233447" />
-      <polygon points="4,6 10,17 17,15" fill="#e4761b" />
-      <polygon points="36,6 30,17 23,15" fill="#e4761b" />
-    </svg>
+    <span
+      style={{
+        display: "inline-grid",
+        placeItems: "center",
+        flex: "none",
+        width: size,
+        height: size,
+        padding: pad,
+        boxSizing: "border-box",
+        background: "#000",
+        borderRadius: Math.round(size * 0.24),
+        lineHeight: 0,
+      }}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/metamask-fox.png" alt="MetaMask" width={171} height={148} style={{ width: "100%", height: "auto", display: "block" }} />
+    </span>
   );
 }
 
@@ -78,7 +85,7 @@ export function SignIn() {
       <button className="wallet-btn" onClick={signIn} disabled={busy || !w.ready}>
         <MetaMaskFox size={32} />
         <span style={{ flex: 1 }}>
-          <b style={{ fontWeight: 500, fontSize: 16 }}>Sign in with MetaMask</b>
+          <b style={{ fontWeight: 500, fontSize: 16 }}>Connect with MetaMask</b>
           <br />
           <span style={{ fontSize: 13, color: "#656578" }}>
             {!w.ready
